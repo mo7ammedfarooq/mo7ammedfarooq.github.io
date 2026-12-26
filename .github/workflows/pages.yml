@@ -1,0 +1,63 @@
+name: Portfolio
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event_name == 'pull_request' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_PAGES: 'true'
+          VITE_CONTACT_URL: ${{ vars.VITE_CONTACT_URL }}
+      - name: Check external destinations
+        run: |
+          for url in $(grep -oE 'https://[^"]+' main.tsx) https://github.com/mo7ammedfarooq/Sorting-Visualiser; do
+            curl -LsS --max-time 15 -o /dev/null -w "%{http_code} %{url_effective}\n" "$url" || echo "::warning::Could not reach $url"
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    concurrency: github-pages
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
+      - name: Confirm the public portfolio renders
+        run: |
+          npm install --no-save playwright
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright'
+          const browser = await chromium.launch({channel:'chrome'})
+          try {
+            const page = await browser.newPage()
+            for (let i=0; i<12; i++) {
+              const response = await page.goto('https://mo7ammedfarooq.github.io/?revision='+process.env.GITHUB_SHA)
+              console.log(response.status(), await page.title())
+              if (response.ok() && await page.locator('h1').isVisible() &&
+                  await page.evaluate(()=>document.querySelector('#projects') && document.images[0]?.naturalWidth>0)) {
+                console.log('Rendered', await page.locator('h1').innerText())
+                process.exitCode=0
+                break
+              }
+              process.exitCode=1
+              await page.waitForTimeout(5000)
+            }
+          } finally {await browser.close()}
+          JS

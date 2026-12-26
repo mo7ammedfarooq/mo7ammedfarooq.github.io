@@ -1,0 +1,40 @@
+{
+  "name": "mo7ammedfarooq.github.io",
+  "version": "1.0.0",
+  "description": "My personal developer portfolio website",
+  "scripts": {
+    "test": "node test.mjs",
+    "dev": "node server.mjs --dev",
+    "start": "node server.mjs",
+    "build": "tsc --noEmit --jsx react-jsx --target es2022 --moduleResolution bundler --module esnext --skipLibCheck main.tsx && vite build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mo7ammedfarooq/mo7ammedfarooq.github.io.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/mo7ammedfarooq/mo7ammedfarooq.github.io/issues"
+  },
+  "homepage": "https://github.com/mo7ammedfarooq/mo7ammedfarooq.github.io#readme",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "express": "^5.3.0",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.96.0",
+    "pg": "^8.23.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
